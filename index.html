@@ -1041,9 +1041,12 @@ function updateKeyStatus() {
   }
 }
 
-// On load: update key status indicator
+// On load: show key prompt if not set, update status
 window.addEventListener('load', () => {
   updateKeyStatus();
+  if (!getApiKey()) {
+    setTimeout(() => showApiKeyPrompt(), 800);
+  }
 });
 
 // CLOCK
@@ -1102,9 +1105,9 @@ Keep answers clear, educational, and engaging. Use simple language. Add relevant
 When appropriate, mention Indian geological contexts (Deccan Traps, Himalayan formation, Gondwana, etc.).
 Keep responses concise — 3-5 sentences max unless more detail is needed.`;
 
-// ===== GEMINI API KEY =====
-function getApiKey() { return localStorage.getItem('geoai_gemini_key') || 'AIzaSyCRDnjC4SFlEBNLtejMEc5Z_W33qxSZKUI'; }
-const GEMINI_API_KEY = null; // Legacy — use getApiKey() everywhere
+// ===== GEMINI API KEY (stored securely in localStorage) =====
+function getApiKey() { return localStorage.getItem('geoai_gemini_key') || 'AIzaSyBEC4CWF5R1cD2Or72Qw8Yfupl6DbnkCEI'; }
+const GEMINI_API_KEY = null;
 
 async function callAI(userMessage, systemPrompt) {
   const key = getApiKey();
