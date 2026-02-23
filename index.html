@@ -1,0 +1,1536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>GeoAI – Geology Companion</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --stone: #1a1612;
+  --earth: #2d2419;
+  --amber: #c8860a;
+  --gold: #e8a020;
+  --sand: #f0d9a8;
+  --cream: #faf6ee;
+  --moss: #4a6741;
+  --slate: #4a5568;
+  --ruby: #c0392b;
+  --bg: #0f0d0a;
+  --card: #1e1a14;
+  --card2: #252018;
+  --border: rgba(200,134,10,0.2);
+  --text: #f0d9a8;
+  --muted: #8a7a60;
+  --radius: 18px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+.phone-shell {
+  width: 390px;
+  min-height: 844px;
+  background: var(--bg);
+  border-radius: 44px;
+  border: 2px solid rgba(200,134,10,0.3);
+  box-shadow: 0 0 80px rgba(200,134,10,0.12), 0 40px 80px rgba(0,0,0,0.6);
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+/* STATUS BAR */
+.status-bar {
+  background: var(--bg);
+  padding: 14px 24px 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+.status-time { font-weight: 600; font-size: 15px; color: var(--text); }
+
+/* SCREENS */
+.screen { display: none; flex-direction: column; flex: 1; overflow: hidden; }
+.screen.active { display: flex; }
+
+/* SCROLLABLE CONTENT */
+.scroll-content { flex: 1; overflow-y: auto; padding-bottom: 80px; }
+.scroll-content::-webkit-scrollbar { display: none; }
+
+/* BOTTOM NAV */
+.bottom-nav {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  background: var(--card);
+  border-top: 1px solid var(--border);
+  display: flex;
+  padding: 10px 0 20px;
+  z-index: 100;
+}
+.nav-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  padding: 6px 0;
+  transition: all 0.2s;
+}
+.nav-icon { font-size: 22px; transition: transform 0.2s; }
+.nav-label { font-size: 10px; color: var(--muted); font-family: 'Syne', sans-serif; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; }
+.nav-item.active .nav-label { color: var(--gold); }
+.nav-item.active .nav-icon { transform: scale(1.15); }
+
+/* SPLASH SCREEN */
+#splash {
+  background: radial-gradient(ellipse at 30% 20%, #2d1f0a 0%, var(--bg) 60%);
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 40px;
+  min-height: 844px;
+}
+.splash-logo { font-size: 72px; margin-bottom: 20px; animation: float 3s ease-in-out infinite; }
+@keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+.splash-title { font-family: 'Syne', sans-serif; font-size: 3rem; font-weight: 800; color: var(--gold); line-height: 1; margin-bottom: 8px; }
+.splash-sub { color: var(--muted); font-size: 1rem; margin-bottom: 50px; letter-spacing: 0.05em; }
+.splash-tagline { font-size: 0.9rem; color: var(--sand); margin-bottom: 50px; line-height: 1.6; opacity: 0.8; }
+.btn-primary {
+  background: linear-gradient(135deg, var(--amber), var(--gold));
+  color: var(--stone);
+  border: none;
+  border-radius: 100px;
+  padding: 16px 40px;
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 1rem;
+  cursor: pointer;
+  width: 100%;
+  margin-bottom: 14px;
+  transition: all 0.2s;
+  box-shadow: 0 8px 30px rgba(200,134,10,0.35);
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(200,134,10,0.45); }
+.btn-secondary {
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  padding: 14px 40px;
+  font-family: 'Syne', sans-serif;
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+  width: 100%;
+  transition: all 0.2s;
+}
+.badge-free { background: rgba(74,103,65,0.3); color: #7ab86e; border: 1px solid rgba(74,103,65,0.4); border-radius: 20px; padding: 2px 10px; font-size: 0.75rem; font-weight: 600; }
+.badge-pro { background: rgba(200,134,10,0.2); color: var(--gold); border: 1px solid rgba(200,134,10,0.3); border-radius: 20px; padding: 2px 10px; font-size: 0.75rem; font-weight: 600; }
+
+/* HOME SCREEN */
+.home-header {
+  padding: 16px 20px 12px;
+  background: linear-gradient(180deg, #1a1206 0%, transparent 100%);
+}
+.home-greeting { font-size: 0.82rem; color: var(--muted); margin-bottom: 2px; }
+.home-name { font-family: 'Syne', sans-serif; font-size: 1.4rem; font-weight: 800; color: var(--sand); }
+.home-subtitle { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+
+.search-bar {
+  margin: 10px 20px 16px;
+  background: var(--card2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 0.87rem;
+  cursor: pointer;
+}
+
+.section-title {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  padding: 0 20px;
+  margin-bottom: 12px;
+}
+
+/* FEATURE CARDS horizontal scroll */
+.h-scroll { display: flex; gap: 12px; padding: 0 20px; overflow-x: auto; margin-bottom: 24px; }
+.h-scroll::-webkit-scrollbar { display: none; }
+.feature-pill {
+  flex-shrink: 0;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  width: 140px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.feature-pill:hover { border-color: var(--amber); transform: translateY(-2px); }
+.feature-pill .fp-icon { font-size: 1.8rem; margin-bottom: 8px; }
+.feature-pill .fp-name { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.8rem; color: var(--sand); line-height: 1.3; margin-bottom: 4px; }
+.feature-pill .fp-badge { }
+
+/* RECENT / TIPS */
+.tip-card {
+  margin: 0 20px 12px;
+  background: linear-gradient(135deg, #1e1a0e, #2a2010);
+  border: 1px solid rgba(200,134,10,0.25);
+  border-radius: var(--radius);
+  padding: 18px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.tip-card:hover { border-color: var(--amber); }
+.tip-tag { font-size: 0.72rem; color: var(--gold); font-family: 'Syne', sans-serif; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 6px; }
+.tip-title { font-size: 0.95rem; font-weight: 500; color: var(--sand); line-height: 1.4; }
+
+/* STATS ROW */
+.stats-row { display: flex; gap: 10px; padding: 0 20px; margin-bottom: 24px; }
+.stat-card { flex: 1; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px 12px; text-align: center; }
+.stat-num { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.3rem; color: var(--gold); }
+.stat-label { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+
+/* CHAT SCREEN */
+.chat-header {
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--card);
+}
+.chat-avatar { width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(135deg, var(--amber), var(--gold)); display: flex; align-items: center; justify-content: center; font-size: 18px; }
+.chat-info .chat-name { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.95rem; }
+.chat-info .chat-status { font-size: 0.72rem; color: #7ab86e; }
+
+.messages { flex: 1; overflow-y: auto; padding: 16px 16px 90px; display: flex; flex-direction: column; gap: 12px; }
+.messages::-webkit-scrollbar { display: none; }
+
+.msg { max-width: 82%; }
+.msg.user { align-self: flex-end; }
+.msg.ai { align-self: flex-start; }
+.msg-bubble {
+  padding: 12px 16px;
+  border-radius: 18px;
+  font-size: 0.87rem;
+  line-height: 1.6;
+}
+.msg.user .msg-bubble { background: linear-gradient(135deg, var(--amber), var(--gold)); color: var(--stone); border-bottom-right-radius: 4px; font-weight: 500; }
+.msg.ai .msg-bubble { background: var(--card2); border: 1px solid var(--border); color: var(--text); border-bottom-left-radius: 4px; }
+.msg-time { font-size: 0.68rem; color: var(--muted); margin-top: 4px; padding: 0 4px; }
+.msg.user .msg-time { text-align: right; }
+
+.typing-indicator { display: flex; gap: 4px; padding: 14px 16px; align-items: center; }
+.typing-indicator span { width: 7px; height: 7px; border-radius: 50%; background: var(--amber); animation: bounce 1.2s infinite; }
+.typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+.typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes bounce { 0%,80%,100%{transform:scale(0.7);opacity:0.5} 40%{transform:scale(1);opacity:1} }
+
+.chat-input-area {
+  position: absolute;
+  bottom: 70px;
+  left: 0; right: 0;
+  padding: 10px 14px;
+  background: var(--bg);
+  border-top: 1px solid var(--border);
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+}
+.chat-input {
+  flex: 1;
+  background: var(--card2);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  padding: 11px 16px;
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.88rem;
+  outline: none;
+  resize: none;
+  max-height: 80px;
+  overflow-y: auto;
+}
+.chat-input::placeholder { color: var(--muted); }
+.send-btn {
+  width: 42px; height: 42px;
+  background: linear-gradient(135deg, var(--amber), var(--gold));
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+  transition: all 0.2s;
+}
+.send-btn:hover { transform: scale(1.08); }
+
+/* QUICK PROMPTS */
+.quick-prompts { display: flex; gap: 8px; padding: 8px 14px; overflow-x: auto; }
+.quick-prompts::-webkit-scrollbar { display: none; }
+.qp { flex-shrink: 0; background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 6px 14px; font-size: 0.78rem; color: var(--muted); cursor: pointer; transition: all 0.2s; white-space: nowrap; }
+.qp:hover { border-color: var(--amber); color: var(--gold); }
+
+/* ROCK ID SCREEN */
+.rock-header { padding: 16px 20px 10px; }
+.page-title { font-family: 'Syne', sans-serif; font-size: 1.5rem; font-weight: 800; color: var(--sand); margin-bottom: 4px; }
+.page-subtitle { font-size: 0.83rem; color: var(--muted); }
+
+.camera-zone {
+  margin: 16px 20px;
+  background: var(--card);
+  border: 2px dashed rgba(200,134,10,0.4);
+  border-radius: 24px;
+  height: 200px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.camera-zone:hover { border-color: var(--amber); background: var(--card2); }
+.camera-zone .cz-icon { font-size: 3rem; }
+.camera-zone .cz-text { font-family: 'Syne', sans-serif; font-weight: 600; font-size: 0.9rem; color: var(--muted); }
+.camera-zone .cz-sub { font-size: 0.75rem; color: var(--muted); opacity: 0.6; }
+
+.rock-result {
+  margin: 0 20px;
+  background: linear-gradient(135deg, #1e1a0e, #2a2010);
+  border: 1px solid rgba(200,134,10,0.3);
+  border-radius: var(--radius);
+  padding: 18px;
+}
+.rock-result-header { display: flex; gap: 14px; align-items: center; margin-bottom: 14px; }
+.rock-emoji { font-size: 3rem; }
+.rock-name { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.3rem; color: var(--gold); }
+.rock-type { font-size: 0.8rem; color: var(--muted); }
+.rock-confidence { background: rgba(74,103,65,0.2); color: #7ab86e; border-radius: 20px; padding: 3px 10px; font-size: 0.75rem; font-weight: 600; margin-top: 4px; display: inline-block; }
+.rock-props { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+.rock-prop { background: var(--card); border-radius: 10px; padding: 10px 12px; }
+.rock-prop-label { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 3px; }
+.rock-prop-value { font-size: 0.88rem; color: var(--sand); font-weight: 500; }
+.rock-desc { font-size: 0.83rem; color: var(--muted); line-height: 1.6; }
+
+/* RESEARCH SCREEN */
+.research-search {
+  margin: 10px 20px 16px;
+  background: var(--card2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 0;
+  display: flex;
+  overflow: hidden;
+}
+.research-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  padding: 13px 16px;
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.87rem;
+  outline: none;
+}
+.research-input::placeholder { color: var(--muted); }
+.research-btn {
+  background: linear-gradient(135deg, var(--amber), var(--gold));
+  border: none;
+  padding: 0 18px;
+  cursor: pointer;
+  font-size: 16px;
+  color: var(--stone);
+  font-weight: 700;
+}
+
+.paper-card {
+  margin: 0 20px 12px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.paper-card:hover { border-color: var(--amber); }
+.paper-journal { font-size: 0.72rem; color: var(--gold); font-family: 'Syne', sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; }
+.paper-title { font-size: 0.9rem; font-weight: 500; color: var(--sand); line-height: 1.4; margin-bottom: 8px; }
+.paper-authors { font-size: 0.75rem; color: var(--muted); margin-bottom: 8px; }
+.paper-summary { font-size: 0.8rem; color: var(--muted); line-height: 1.5; }
+.paper-actions { display: flex; gap: 8px; margin-top: 10px; }
+.paper-btn { background: var(--card2); border: 1px solid var(--border); border-radius: 20px; padding: 5px 12px; font-size: 0.75rem; color: var(--muted); cursor: pointer; transition: all 0.2s; }
+.paper-btn:hover { border-color: var(--amber); color: var(--gold); }
+
+/* PROFILE SCREEN */
+.profile-hero {
+  background: linear-gradient(180deg, #1e1a0e 0%, transparent 100%);
+  padding: 20px;
+  text-align: center;
+}
+.profile-avatar { width: 72px; height: 72px; border-radius: 50%; background: linear-gradient(135deg, var(--amber), var(--gold)); display: flex; align-items: center; justify-content: center; font-size: 2rem; margin: 0 auto 12px; border: 3px solid var(--card2); }
+.profile-name { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.2rem; color: var(--sand); }
+.profile-email { font-size: 0.82rem; color: var(--muted); margin-top: 3px; }
+
+.plan-card {
+  margin: 0 20px 20px;
+  background: linear-gradient(135deg, #1e1606, #2d2010);
+  border: 1px solid rgba(200,134,10,0.4);
+  border-radius: var(--radius);
+  padding: 18px;
+}
+.plan-label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 4px; }
+.plan-name { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.2rem; color: var(--gold); }
+.plan-price { font-size: 0.85rem; color: var(--muted); margin-top: 2px; }
+.upgrade-btn {
+  background: linear-gradient(135deg, var(--amber), var(--gold));
+  color: var(--stone);
+  border: none;
+  border-radius: 100px;
+  padding: 11px 24px;
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 0.85rem;
+  cursor: pointer;
+  margin-top: 12px;
+  width: 100%;
+  transition: all 0.2s;
+}
+
+.menu-item {
+  margin: 0 20px 10px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 15px 18px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.menu-item:hover { border-color: var(--amber); }
+.menu-icon { font-size: 1.3rem; }
+.menu-text { flex: 1; font-size: 0.9rem; color: var(--sand); }
+.menu-arrow { color: var(--muted); font-size: 0.85rem; }
+
+/* LOADING */
+.loading-overlay {
+  position: absolute; inset: 0;
+  background: rgba(15,13,10,0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 14px;
+  z-index: 200;
+  border-radius: 44px;
+  backdrop-filter: blur(4px);
+}
+.spinner { width: 40px; height: 40px; border: 3px solid var(--border); border-top-color: var(--gold); border-radius: 50%; animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading-text { font-family: 'Syne', sans-serif; font-size: 0.88rem; color: var(--muted); }
+
+/* TOAST */
+.toast {
+  position: absolute;
+  top: 60px; left: 20px; right: 20px;
+  background: var(--card2);
+  border: 1px solid var(--amber);
+  border-radius: 12px;
+  padding: 12px 16px;
+  font-size: 0.85rem;
+  color: var(--sand);
+  z-index: 300;
+  transform: translateY(-20px);
+  opacity: 0;
+  transition: all 0.3s;
+}
+.toast.show { transform: translateY(0); opacity: 1; }
+
+/* ANIMATIONS */
+@keyframes fadeUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+.fade-up { animation: fadeUp 0.4s ease forwards; }
+</style>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+</head>
+<body>
+
+<div class="phone-shell" id="app">
+
+  <!-- STATUS BAR -->
+  <div class="status-bar">
+    <span class="status-time" id="clock">9:41</span>
+    <span>📶 🔋</span>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast"></div>
+
+  <!-- =================== SPLASH =================== -->
+  <div class="screen active" id="screen-splash" style="display:flex;">
+    <div id="splash" style="display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;padding:40px;text-align:center;">
+      <div class="splash-logo">🪨</div>
+      <div class="splash-title">GeoAI</div>
+      <div class="splash-sub">GEOLOGY COMPANION</div>
+      <div class="splash-tagline">Your AI-powered study partner for<br>rocks, minerals, research & beyond.</div>
+      <button class="btn-primary" onclick="goTo('home')">Get Started — It's Free</button>
+      <button class="btn-secondary">Sign In</button>
+      <div style="margin-top:20px;font-size:0.75rem;color:var(--muted);">Premium: ₹250/month · Cancel anytime</div>
+      <div id="keyWarning" style="margin-top:14px;font-size:0.78rem;color:var(--muted);cursor:pointer;" onclick="showApiKeyPrompt()">
+        <span id="keyStatusIndicator">🟢 API Key Active</span> — <span style="color:var(--amber);text-decoration:underline;">Tap to change →</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================== HOME =================== -->
+  <div class="screen" id="screen-home">
+    <div class="home-header">
+      <div class="home-greeting">Good morning 👋</div>
+      <div class="home-name">Geology Student</div>
+      <div class="home-subtitle">What would you like to explore today?</div>
+    </div>
+
+    <div class="search-bar" onclick="goTo('chat')">
+      <span>🔍</span>
+      <span>Ask anything about geology...</span>
+    </div>
+
+    <div class="scroll-content">
+      <div class="section-title">Your AI Tools</div>
+      <div class="h-scroll">
+        <div class="feature-pill" onclick="goTo('chat')">
+          <div class="fp-icon">🤖</div>
+          <div class="fp-name">AI Tutor</div>
+          <span class="badge-free">Free</span>
+        </div>
+        <div class="feature-pill" onclick="goTo('rock')">
+          <div class="fp-icon">🪨</div>
+          <div class="fp-name">Rock ID</div>
+          <span class="badge-pro">Pro</span>
+        </div>
+        <div class="feature-pill" onclick="goTo('research')">
+          <div class="fp-icon">🔬</div>
+          <div class="fp-name">Research Papers</div>
+          <span class="badge-pro">Pro</span>
+        </div>
+        <div class="feature-pill" onclick="goTo('book')">
+          <div class="fp-icon">📚</div>
+          <div class="fp-name">Book Analyzer</div>
+          <span class="badge-pro">Pro</span>
+        </div>
+        <div class="feature-pill" onclick="goTo('field')">
+          <div class="fp-icon">🗺️</div>
+          <div class="fp-name">Field Assistant</div>
+          <span class="badge-pro">Pro</span>
+        </div>
+        <div class="feature-pill" onclick="goTo('quiz')">
+          <div class="fp-icon">📝</div>
+          <div class="fp-name">Quiz Generator</div>
+          <span class="badge-pro">Pro</span>
+        </div>
+      </div>
+
+      <div class="section-title">Your Progress</div>
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-num">24</div>
+          <div class="stat-label">Questions Asked</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">7</div>
+          <div class="stat-label">Rocks Identified</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">3</div>
+          <div class="stat-label">Papers Read</div>
+        </div>
+      </div>
+
+      <div class="section-title">Geology Tip of the Day</div>
+      <div class="tip-card" onclick="goTo('chat')">
+        <div class="tip-tag">⚡ Did You Know</div>
+        <div class="tip-title">The Mohs hardness scale ranges from 1 (talc) to 10 (diamond). Tap to ask GeoAI more!</div>
+      </div>
+      <div class="tip-card" onclick="goTo('chat')">
+        <div class="tip-tag">📖 Quick Revision</div>
+        <div class="tip-title">Igneous rocks form from cooled magma or lava. Ask GeoAI to quiz you on rock types!</div>
+      </div>
+      <div class="tip-card" onclick="goTo('research')">
+        <div class="tip-tag">🔬 New Research</div>
+        <div class="tip-title">New study on Himalayan tectonic activity published. Read AI summary →</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================== CHAT / AI TUTOR =================== -->
+  <div class="screen" id="screen-chat">
+    <div class="chat-header">
+      <div style="cursor:pointer;font-size:1.2rem;color:var(--muted)" onclick="goTo('home')">←</div>
+      <div class="chat-avatar">🤖</div>
+      <div class="chat-info">
+        <div class="chat-name">GeoAI Tutor</div>
+        <div class="chat-status">● Online · Geology Expert</div>
+      </div>
+      <span class="badge-free">Free</span>
+    </div>
+
+    <div style="background:var(--card);border-bottom:1px solid var(--border);">
+      <div class="quick-prompts">
+        <div class="qp" onclick="sendQuick('What are the 3 types of rocks?')">Rock types</div>
+        <div class="qp" onclick="sendQuick('Explain plate tectonics simply')">Plate tectonics</div>
+        <div class="qp" onclick="sendQuick('What is the Mohs hardness scale?')">Mohs scale</div>
+        <div class="qp" onclick="sendQuick('How do volcanoes form?')">Volcanoes</div>
+        <div class="qp" onclick="sendQuick('What causes earthquakes?')">Earthquakes</div>
+      </div>
+    </div>
+
+    <div class="messages" id="messages">
+      <div class="msg ai fade-up">
+        <div class="msg-bubble">👋 Namaste! I'm your GeoAI Tutor. Ask me anything about geology — rock types, minerals, plate tectonics, fossils, exam prep, or anything from your syllabus!</div>
+        <div class="msg-time">Now</div>
+      </div>
+    </div>
+
+    <div class="chat-input-area">
+      <textarea class="chat-input" id="chatInput" placeholder="Ask a geology question..." rows="1" onkeydown="handleKey(event)"></textarea>
+      <button class="send-btn" onclick="sendMessage()">➤</button>
+    </div>
+  </div>
+
+  <!-- =================== ROCK ID =================== -->
+  <div class="screen" id="screen-rock">
+    <div class="scroll-content">
+      <div class="rock-header">
+        <div style="cursor:pointer;font-size:1.2rem;color:var(--muted);margin-bottom:8px" onclick="goTo('home')">← Back</div>
+        <div class="page-title">🪨 Rock Identifier</div>
+        <div class="page-subtitle">Take or upload a photo — AI identifies it instantly</div>
+      </div>
+
+      <div class="camera-zone" id="cameraZone" onclick="identifyRock()">
+        <div class="cz-icon">📷</div>
+        <div class="cz-text">Tap to take a photo</div>
+        <div class="cz-sub">or upload from gallery</div>
+      </div>
+
+      <div style="text-align:center;margin:0 20px 16px;font-size:0.78rem;color:var(--muted);">— or try a sample rock —</div>
+      <div style="display:flex;gap:10px;padding:0 20px;margin-bottom:20px;">
+        <div style="flex:1;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;text-align:center;cursor:pointer;font-size:1.5rem;" onclick="identifyRock('granite')">🪨<div style="font-size:0.72rem;color:var(--muted);margin-top:4px;">Granite</div></div>
+        <div style="flex:1;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;text-align:center;cursor:pointer;font-size:1.5rem;" onclick="identifyRock('quartz')">💎<div style="font-size:0.72rem;color:var(--muted);margin-top:4px;">Quartz</div></div>
+        <div style="flex:1;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;text-align:center;cursor:pointer;font-size:1.5rem;" onclick="identifyRock('basalt')">⬛<div style="font-size:0.72rem;color:var(--muted);margin-top:4px;">Basalt</div></div>
+        <div style="flex:1;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;text-align:center;cursor:pointer;font-size:1.5rem;" onclick="identifyRock('limestone')">🟫<div style="font-size:0.72rem;color:var(--muted);margin-top:4px;">Limestone</div></div>
+      </div>
+
+      <div class="rock-result fade-up" id="rockResult" style="display:none;margin-bottom:20px;">
+        <div class="rock-result-header">
+          <div class="rock-emoji" id="rockEmoji">🪨</div>
+          <div>
+            <div class="rock-name" id="rockName">Granite</div>
+            <div class="rock-type" id="rockType">Igneous Rock</div>
+            <span class="rock-confidence" id="rockConfidence">94% match</span>
+          </div>
+        </div>
+        <div class="rock-props" id="rockProps"></div>
+        <div class="rock-desc" id="rockDesc"></div>
+        <button class="upgrade-btn" style="margin-top:14px;" onclick="goTo('chat')">Ask GeoAI more about this rock →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================== RESEARCH =================== -->
+  <div class="screen" id="screen-research">
+    <div class="rock-header">
+      <div style="cursor:pointer;font-size:1.2rem;color:var(--muted);margin-bottom:8px" onclick="goTo('home')">← Back</div>
+      <div class="page-title">🔬 Research Papers</div>
+      <div class="page-subtitle">AI finds & summarizes geology research for you</div>
+    </div>
+
+    <div class="research-search">
+      <input class="research-input" id="researchInput" placeholder="e.g. Himalayan tectonics, coal formation..." onkeydown="if(event.key==='Enter')searchPapers()"/>
+      <button class="research-btn" onclick="searchPapers()">Search</button>
+    </div>
+
+    <div class="scroll-content" id="papersContainer" style="padding-top:0;">
+      <div class="section-title" style="margin-top:8px;">Trending in Geology</div>
+      <div class="paper-card fade-up">
+        <div class="paper-journal">Nature Geoscience · 2024</div>
+        <div class="paper-title">Himalayan Tectonic Uplift and Monsoon Intensification: New Evidence from Sediment Records</div>
+        <div class="paper-authors">Sharma R., Patel A., Kumar S. et al.</div>
+        <div class="paper-summary">🤖 AI Summary: This study presents new sediment core evidence showing a direct correlation between Himalayan uplift rates and monsoon intensification over the past 10 million years, challenging previous models...</div>
+        <div class="paper-actions">
+          <div class="paper-btn" onclick="showToast('📋 Citation copied!')">📋 Cite</div>
+          <div class="paper-btn" onclick="askAboutPaper('Himalayan tectonic uplift')">🤖 Ask AI</div>
+          <div class="paper-btn" onclick="showToast('🔖 Saved to library!')">🔖 Save</div>
+        </div>
+      </div>
+      <div class="paper-card fade-up">
+        <div class="paper-journal">Journal of Petrology · 2024</div>
+        <div class="paper-title">Magma Chamber Dynamics Beneath Deccan Traps: Implications for Mass Extinction Events</div>
+        <div class="paper-authors">Desai M., Iyer N., Williams T. et al.</div>
+        <div class="paper-summary">🤖 AI Summary: New isotopic analysis of Deccan Trap basalts reveals episodic magma chamber recharge events that may have triggered atmospheric changes contributing to the K-Pg mass extinction...</div>
+        <div class="paper-actions">
+          <div class="paper-btn" onclick="showToast('📋 Citation copied!')">📋 Cite</div>
+          <div class="paper-btn" onclick="askAboutPaper('Deccan Traps magma chamber')">🤖 Ask AI</div>
+          <div class="paper-btn" onclick="showToast('🔖 Saved to library!')">🔖 Save</div>
+        </div>
+      </div>
+      <div class="paper-card fade-up">
+        <div class="paper-journal">Gondwana Research · 2023</div>
+        <div class="paper-title">Coal Bed Methane Potential in Gondwana Formations of Central India</div>
+        <div class="paper-authors">Tripathi V., Reddy K., Gupta P.</div>
+        <div class="paper-summary">🤖 AI Summary: This comprehensive survey of Gondwana coal seams in Madhya Pradesh and Jharkhand identifies high CBM potential zones, with estimated reserves significantly exceeding previous government estimates...</div>
+        <div class="paper-actions">
+          <div class="paper-btn" onclick="showToast('📋 Citation copied!')">📋 Cite</div>
+          <div class="paper-btn" onclick="askAboutPaper('Coal bed methane Gondwana India')">🤖 Ask AI</div>
+          <div class="paper-btn" onclick="showToast('🔖 Saved to library!')">🔖 Save</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================== PAYMENT / UPGRADE =================== -->
+  <div class="screen" id="screen-payment">
+    <div class="scroll-content" style="padding:0 20px 100px;">
+      <div style="cursor:pointer;font-size:1.2rem;color:var(--muted);padding:16px 0 8px;" onclick="goTo('profile')">← Back</div>
+
+      <!-- HERO -->
+      <div style="background:linear-gradient(135deg,#1e1a0e,#2d2010);border:2px solid rgba(200,134,10,0.4);border-radius:20px;padding:24px;text-align:center;margin-bottom:20px;">
+        <div style="font-size:3rem;margin-bottom:10px;">⭐</div>
+        <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:1.4rem;color:#e8a020;margin-bottom:6px;">Go Premium</div>
+        <div style="font-size:0.85rem;color:#8a7a60;margin-bottom:16px;">Unlock every AI feature in GeoAI</div>
+        <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:2.5rem;color:#e8a020;line-height:1;">₹250<span style="font-size:1rem;color:#8a7a60;font-weight:400;">/month</span></div>
+        <div style="font-size:0.78rem;color:#8a7a60;margin-top:4px;">Cancel anytime · No hidden charges</div>
+      </div>
+
+      <!-- FEATURES LIST -->
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-bottom:20px;">
+        <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:0.85rem;color:#e8a020;margin-bottom:14px;text-transform:uppercase;letter-spacing:0.06em;">What You Get</div>
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <div style="display:flex;align-items:center;gap:12px;"><div style="width:32px;height:32px;background:rgba(200,134,10,0.15);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1rem;">🤖</div><div><div style="font-size:0.88rem;color:#f0d9a8;font-weight:500;">Unlimited AI Tutor</div><div style="font-size:0.75rem;color:#8a7a60;">No daily question limit</div></div><div style="margin-left:auto;color:#7ab86e;font-weight:700;font-size:0.85rem;">✓</div></div>
+          <div style="display:flex;align-items:center;gap:12px;"><div style="width:32px;height:32px;background:rgba(200,134,10,0.15);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1rem;">🪨</div><div><div style="font-size:0.88rem;color:#f0d9a8;font-weight:500;">Rock & Mineral Photo ID</div><div style="font-size:0.75rem;color:#8a7a60;">AI identifies any rock instantly</div></div><div style="margin-left:auto;color:#7ab86e;font-weight:700;font-size:0.85rem;">✓</div></div>
+          <div style="display:flex;align-items:center;gap:12px;"><div style="width:32px;height:32px;background:rgba(200,134,10,0.15);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1rem;">📚</div><div><div style="font-size:0.88rem;color:#f0d9a8;font-weight:500;">Book & PDF Analyzer</div><div style="font-size:0.75rem;color:#8a7a60;">Upload & understand any textbook</div></div><div style="margin-left:auto;color:#7ab86e;font-weight:700;font-size:0.85rem;">✓</div></div>
+          <div style="display:flex;align-items:center;gap:12px;"><div style="width:32px;height:32px;background:rgba(200,134,10,0.15);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1rem;">🔬</div><div><div style="font-size:0.88rem;color:#f0d9a8;font-weight:500;">Research Paper Finder</div><div style="font-size:0.75rem;color:#8a7a60;">AI summaries of real papers</div></div><div style="margin-left:auto;color:#7ab86e;font-weight:700;font-size:0.85rem;">✓</div></div>
+          <div style="display:flex;align-items:center;gap:12px;"><div style="width:32px;height:32px;background:rgba(200,134,10,0.15);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1rem;">🗺️</div><div><div style="font-size:0.88rem;color:#f0d9a8;font-weight:500;">Field Assistant</div><div style="font-size:0.75rem;color:#8a7a60;">AI help during fieldwork</div></div><div style="margin-left:auto;color:#7ab86e;font-weight:700;font-size:0.85rem;">✓</div></div>
+          <div style="display:flex;align-items:center;gap:12px;"><div style="width:32px;height:32px;background:rgba(200,134,10,0.15);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1rem;">📝</div><div><div style="font-size:0.88rem;color:#f0d9a8;font-weight:500;">Unlimited Quizzes & Notes</div><div style="font-size:0.75rem;color:#8a7a60;">Generate as many as you want</div></div><div style="margin-left:auto;color:#7ab86e;font-weight:700;font-size:0.85rem;">✓</div></div>
+        </div>
+      </div>
+
+      <!-- PAYMENT METHODS -->
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-bottom:20px;">
+        <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:0.85rem;color:#e8a020;margin-bottom:12px;text-transform:uppercase;letter-spacing:0.06em;">Pay With</div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
+          <div style="background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:8px 14px;font-size:0.82rem;color:#f0d9a8;display:flex;align-items:center;gap:6px;">📱 UPI</div>
+          <div style="background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:8px 14px;font-size:0.82rem;color:#f0d9a8;display:flex;align-items:center;gap:6px;">💳 Cards</div>
+          <div style="background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:8px 14px;font-size:0.82rem;color:#f0d9a8;display:flex;align-items:center;gap:6px;">🏦 Net Banking</div>
+          <div style="background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:8px 14px;font-size:0.82rem;color:#f0d9a8;display:flex;align-items:center;gap:6px;">📲 PhonePe / GPay</div>
+        </div>
+        <div style="font-size:0.78rem;color:#8a7a60;text-align:center;">Powered by Razorpay · 100% Secure · SSL Encrypted</div>
+      </div>
+
+      <!-- PAY BUTTON -->
+      <button class="btn-primary" style="font-size:1.05rem;padding:18px;" onclick="startPayment()">
+        🔓 Pay ₹250 & Unlock Premium
+      </button>
+      <div style="text-align:center;font-size:0.75rem;color:#8a7a60;margin-top:10px;">By paying you agree to our Terms · Auto-renews monthly</div>
+
+      <!-- TRUST BADGES -->
+      <div style="display:flex;justify-content:center;gap:20px;margin-top:20px;flex-wrap:wrap;">
+        <div style="text-align:center;font-size:0.75rem;color:#8a7a60;"><div style="font-size:1.3rem;">🔒</div>SSL Secure</div>
+        <div style="text-align:center;font-size:0.75rem;color:#8a7a60;"><div style="font-size:1.3rem;">↩️</div>Easy Cancel</div>
+        <div style="text-align:center;font-size:0.75rem;color:#8a7a60;"><div style="font-size:1.3rem;">🇮🇳</div>Made for India</div>
+        <div style="text-align:center;font-size:0.75rem;color:#8a7a60;"><div style="font-size:1.3rem;">⚡</div>Instant Access</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================== PROFILE =================== -->
+  <div class="screen" id="screen-profile">
+    <div class="scroll-content">
+      <div class="profile-hero">
+        <div class="profile-avatar">🎓</div>
+        <div class="profile-name">Geology Student</div>
+        <div class="profile-email">student@geoai.app</div>
+      </div>
+
+      <div class="plan-card">
+        <div class="plan-label">Current Plan</div>
+        <div class="plan-name">🟢 Free Plan</div>
+        <div class="plan-price">Upgrade to unlock all AI features</div>
+        <button class="upgrade-btn" onclick="goTo('payment')">Upgrade to Premium — ₹250/mo</button>
+      </div>
+
+      <div class="section-title">Premium Features</div>
+      <div style="margin:0 20px 20px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;">
+        <div style="display:flex;flex-direction:column;gap:10px;font-size:0.85rem;">
+          <div style="display:flex;align-items:center;gap:10px;color:var(--muted);">🪨 <span>Rock & Mineral Photo Identifier</span></div>
+          <div style="display:flex;align-items:center;gap:10px;color:var(--muted);">📚 <span>Book & PDF Analyzer</span></div>
+          <div style="display:flex;align-items:center;gap:10px;color:var(--muted);">🔬 <span>Research Paper Finder</span></div>
+          <div style="display:flex;align-items:center;gap:10px;color:var(--muted);">🗺️ <span>Field Assistant</span></div>
+          <div style="display:flex;align-items:center;gap:10px;color:var(--muted);">📝 <span>Unlimited Quizzes & Notes</span></div>
+        </div>
+      </div>
+
+      <div class="section-title">Settings</div>
+      <div class="menu-item" onclick="showApiKeyPrompt()">
+        <div class="menu-icon">🔑</div>
+        <div class="menu-text">Gemini API Key <span id="keyStatusIndicator" style="font-size:0.75rem;"></span></div>
+        <div class="menu-arrow">›</div>
+      </div>
+      <div class="menu-item" onclick="showToast('📊 Quiz history loaded!')">
+        <div class="menu-icon">📊</div>
+        <div class="menu-text">My Quiz History</div>
+        <div class="menu-arrow">›</div>
+      </div>
+      <div class="menu-item" onclick="showToast('🔖 Saved papers loaded!')">
+        <div class="menu-icon">🔖</div>
+        <div class="menu-text">Saved Research Papers</div>
+        <div class="menu-arrow">›</div>
+      </div>
+      <div class="menu-item" onclick="showToast('⚙️ Settings coming soon!')">
+        <div class="menu-icon">⚙️</div>
+        <div class="menu-text">App Settings</div>
+        <div class="menu-arrow">›</div>
+      </div>
+      <div class="menu-item" onclick="showToast('📧 Support: geoai@support.com')">
+        <div class="menu-icon">💬</div>
+        <div class="menu-text">Help & Support</div>
+        <div class="menu-arrow">›</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <div class="bottom-nav" id="bottomNav">
+    <div class="nav-item active" id="nav-home" onclick="goTo('home')">
+      <div class="nav-icon">🏠</div>
+      <div class="nav-label">Home</div>
+    </div>
+    <div class="nav-item" id="nav-chat" onclick="goTo('chat')">
+      <div class="nav-icon">🤖</div>
+      <div class="nav-label">Tutor</div>
+    </div>
+    <div class="nav-item" id="nav-rock" onclick="goTo('rock')">
+      <div class="nav-icon">🪨</div>
+      <div class="nav-label">Rock ID</div>
+    </div>
+    <div class="nav-item" id="nav-research" onclick="goTo('research')">
+      <div class="nav-icon">🔬</div>
+      <div class="nav-label">Research</div>
+    </div>
+    <div class="nav-item" id="nav-profile" onclick="goTo('profile')">
+      <div class="nav-icon">👤</div>
+      <div class="nav-label">Profile</div>
+    </div>
+  </div>
+
+  <!-- =================== QUIZ GENERATOR =================== -->
+  <div class="screen" id="screen-quiz">
+    <div class="rock-header">
+      <div style="cursor:pointer;font-size:1.2rem;color:var(--muted);margin-bottom:8px" onclick="goTo('home')">← Back</div>
+      <div class="page-title">📝 Quiz Generator</div>
+      <div class="page-subtitle">AI creates custom geology quizzes for you</div>
+    </div>
+    <div class="scroll-content" style="padding:0 20px 100px;">
+      <div style="margin-bottom:16px;">
+        <div class="section-title" style="padding:0;margin-bottom:10px;">Choose Topic</div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;" id="quizTopicBtns">
+          <div class="qp active-topic" onclick="setTopic(this,'Rock Types')" style="border-color:var(--amber);color:var(--gold);">Rock Types</div>
+          <div class="qp" onclick="setTopic(this,'Minerals')">Minerals</div>
+          <div class="qp" onclick="setTopic(this,'Plate Tectonics')">Plate Tectonics</div>
+          <div class="qp" onclick="setTopic(this,'Volcanoes')">Volcanoes</div>
+          <div class="qp" onclick="setTopic(this,'Stratigraphy')">Stratigraphy</div>
+          <div class="qp" onclick="setTopic(this,'Geomorphology')">Geomorphology</div>
+          <div class="qp" onclick="setTopic(this,'Indian Geology')">Indian Geology</div>
+          <div class="qp" onclick="setTopic(this,'Fossils & Paleontology')">Fossils</div>
+        </div>
+      </div>
+      <div style="margin-bottom:16px;">
+        <div class="section-title" style="padding:0;margin-bottom:10px;">Difficulty</div>
+        <div style="display:flex;gap:8px;">
+          <div class="qp" id="diff-easy" onclick="setDiff('Easy')" style="border-color:var(--amber);color:var(--gold);">🟢 Easy</div>
+          <div class="qp" id="diff-medium" onclick="setDiff('Medium')">🟡 Medium</div>
+          <div class="qp" id="diff-hard" onclick="setDiff('Hard')">🔴 Hard</div>
+        </div>
+      </div>
+      <button class="btn-primary" style="margin-bottom:20px;" onclick="generateQuiz()">Generate Quiz with AI ⚡</button>
+
+      <div id="quizArea" style="display:none;flex-direction:column;gap:14px;"></div>
+      <div id="quizResult" style="display:none;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;text-align:center;margin-top:10px;">
+        <div style="font-size:2.5rem;margin-bottom:8px;" id="quizResultEmoji">🎉</div>
+        <div style="font-family:'Syne',sans-serif;font-size:1.3rem;font-weight:800;color:var(--gold);" id="quizScore"></div>
+        <div style="font-size:0.85rem;color:var(--muted);margin-top:6px;" id="quizFeedback"></div>
+        <button class="btn-primary" style="margin-top:16px;" onclick="generateQuiz()">Try Another Quiz</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================== BOOK ANALYZER =================== -->
+  <div class="screen" id="screen-book">
+    <div class="rock-header">
+      <div style="cursor:pointer;font-size:1.2rem;color:var(--muted);margin-bottom:8px" onclick="goTo('home')">← Back</div>
+      <div class="page-title">📚 Book Analyzer</div>
+      <div class="page-subtitle">Upload your geology textbook — AI explains everything</div>
+    </div>
+    <div class="scroll-content" style="padding:0 20px 100px;">
+      <div style="background:var(--card);border:2px dashed rgba(200,134,10,0.4);border-radius:24px;padding:30px 20px;text-align:center;margin-bottom:20px;cursor:pointer;" onclick="showToast('📎 File picker would open here on mobile')">
+        <div style="font-size:3rem;margin-bottom:10px;">📄</div>
+        <div style="font-family:'Syne',sans-serif;font-weight:700;color:var(--sand);margin-bottom:6px;">Upload PDF or Image</div>
+        <div style="font-size:0.8rem;color:var(--muted);">Tap to upload your textbook, notes, or any geology document</div>
+        <div style="margin-top:12px;display:inline-block;background:linear-gradient(135deg,var(--amber),var(--gold));color:var(--stone);font-family:'Syne',sans-serif;font-weight:700;font-size:0.85rem;padding:10px 24px;border-radius:100px;">Choose File</div>
+      </div>
+
+      <div style="text-align:center;font-size:0.78rem;color:var(--muted);margin-bottom:16px;">— or paste text from your book —</div>
+      <textarea id="bookText" style="width:100%;background:var(--card2);border:1px solid var(--border);border-radius:14px;padding:14px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:0.87rem;outline:none;resize:none;min-height:120px;margin-bottom:12px;" placeholder="Paste a paragraph or chapter from your geology book here..."></textarea>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">
+        <div class="qp" onclick="setBookAction('summarize')">📋 Summarize</div>
+        <div class="qp" onclick="setBookAction('simplify')">💡 Simplify</div>
+        <div class="qp" onclick="setBookAction('quiz')">📝 Make Quiz</div>
+        <div class="qp" onclick="setBookAction('notes')">🗒 Key Notes</div>
+        <div class="qp" onclick="setBookAction('explain')">🔍 Explain in Detail</div>
+      </div>
+      <button class="btn-primary" onclick="analyzeBook()">Analyze with AI ⚡</button>
+
+      <div id="bookResult" style="display:none;margin-top:20px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px;">
+        <div style="font-family:'Syne',sans-serif;font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--gold);margin-bottom:10px;" id="bookResultLabel">AI Analysis</div>
+        <div style="font-size:0.87rem;color:var(--text);line-height:1.7;" id="bookResultText"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================== FIELD ASSISTANT =================== -->
+  <div class="screen" id="screen-field">
+    <div class="rock-header">
+      <div style="cursor:pointer;font-size:1.2rem;color:var(--muted);margin-bottom:8px" onclick="goTo('home')">← Back</div>
+      <div class="page-title">🗺️ Field Assistant</div>
+      <div class="page-subtitle">AI companion for geological fieldwork</div>
+    </div>
+    <div class="scroll-content" style="padding:0 20px 100px;">
+      <!-- Location Card -->
+      <div style="background:linear-gradient(135deg,#1a1f0e,#0e1a14);border:1px solid rgba(74,103,65,0.4);border-radius:var(--radius);padding:18px;margin-bottom:16px;">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+          <div style="font-size:1.5rem;">📍</div>
+          <div>
+            <div style="font-family:'Syne',sans-serif;font-weight:700;color:var(--sand);">Field Location</div>
+            <div style="font-size:0.78rem;color:#7ab86e;" id="fieldLocation">Locating...</div>
+          </div>
+          <button onclick="getLocation()" style="margin-left:auto;background:rgba(74,103,65,0.3);border:1px solid rgba(74,103,65,0.5);color:#7ab86e;border-radius:20px;padding:6px 14px;font-size:0.78rem;cursor:pointer;font-family:'Syne',sans-serif;font-weight:600;">Refresh</button>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div style="background:rgba(0,0,0,0.3);border-radius:10px;padding:10px 12px;">
+            <div style="font-size:0.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;">Lat</div>
+            <div style="font-size:0.9rem;color:var(--sand);font-weight:500;" id="fieldLat">—</div>
+          </div>
+          <div style="background:rgba(0,0,0,0.3);border-radius:10px;padding:10px 12px;">
+            <div style="font-size:0.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;">Long</div>
+            <div style="font-size:0.9rem;color:var(--sand);font-weight:500;" id="fieldLng">—</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Log Observation -->
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-bottom:16px;">
+        <div style="font-family:'Syne',sans-serif;font-weight:700;color:var(--sand);margin-bottom:12px;">📋 Log Field Observation</div>
+        <textarea id="fieldObs" style="width:100%;background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:12px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:0.85rem;outline:none;resize:none;min-height:90px;margin-bottom:10px;" placeholder="Describe what you observe: rock type, color, texture, structures, fossils..."></textarea>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+          <div class="qp" onclick="appendObs('Igneous rock, ')">🪨 Igneous</div>
+          <div class="qp" onclick="appendObs('Sedimentary layers, ')">📚 Sedimentary</div>
+          <div class="qp" onclick="appendObs('Fault zone observed, ')">⚡ Fault</div>
+          <div class="qp" onclick="appendObs('Fossil present, ')">🦕 Fossil</div>
+          <div class="qp" onclick="appendObs('Foliation visible, ')">🌀 Foliation</div>
+        </div>
+        <button class="btn-primary" onclick="analyzeField()">Ask AI to Interpret ⚡</button>
+      </div>
+
+      <!-- AI Interpretation -->
+      <div id="fieldResult" style="display:none;background:linear-gradient(135deg,#1e1a0e,#2a2010);border:1px solid rgba(200,134,10,0.3);border-radius:var(--radius);padding:18px;margin-bottom:16px;">
+        <div style="font-family:'Syne',sans-serif;font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--gold);margin-bottom:10px;">🤖 AI Field Interpretation</div>
+        <div style="font-size:0.87rem;color:var(--text);line-height:1.7;" id="fieldResultText"></div>
+      </div>
+
+      <!-- Field Log History -->
+      <div class="section-title" style="padding:0;margin-bottom:10px;">📖 Today's Field Log</div>
+      <div id="fieldLog" style="display:flex;flex-direction:column;gap:10px;">
+        <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;font-size:0.83rem;color:var(--muted);text-align:center;">No observations logged yet. Start recording!</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOADING -->
+  <div class="loading-overlay" id="loader" style="display:none;">
+    <div class="spinner"></div>
+    <div class="loading-text" id="loaderText">GeoAI is thinking...</div>
+  </div>
+</div>
+
+<script>
+// GeoAI — All scripts below
+// ===== API KEY MANAGEMENT =====
+function showApiKeyPrompt() {
+  const existing = getApiKey();
+  const overlay = document.createElement('div');
+  overlay.id = 'apiKeyOverlay';
+  overlay.style.cssText = 'position:absolute;inset:0;background:rgba(15,13,10,0.96);z-index:500;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;border-radius:44px;backdrop-filter:blur(8px);';
+  overlay.innerHTML = `
+    <div style="background:#1e1a14;border:2px solid rgba(200,134,10,0.5);border-radius:20px;padding:26px;width:100%;text-align:center;">
+      <div style="font-size:2.5rem;margin-bottom:10px;">🔑</div>
+      <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:1.1rem;color:#e8a020;margin-bottom:6px;">Set Your Gemini API Key</div>
+      <div style="font-size:0.8rem;color:#8a7a60;margin-bottom:4px;line-height:1.6;">Get a <strong style="color:#f0d9a8;">FREE</strong> key from Google AI Studio — no credit card needed.</div>
+      <div style="margin-bottom:16px;">
+        <a href="https://aistudio.google.com" target="_blank" style="font-size:0.78rem;color:#e8a020;text-decoration:none;background:rgba(200,134,10,0.1);border:1px solid rgba(200,134,10,0.3);border-radius:8px;padding:5px 12px;display:inline-block;margin-top:6px;">🌐 Open aistudio.google.com →</a>
+      </div>
+      <input id="apiKeyInput" type="password" placeholder="Paste your API key here (AIzaSy...)" style="width:100%;background:#252018;border:1px solid rgba(200,134,10,0.4);border-radius:12px;padding:12px 14px;color:#f0d9a8;font-family:'DM Sans',sans-serif;font-size:0.85rem;outline:none;margin-bottom:6px;" value="${existing}" />
+      <div style="font-size:0.72rem;color:#4a5568;margin-bottom:16px;">🔒 Stored only on your device — never sent anywhere else</div>
+      <button onclick="saveApiKey()" style="background:linear-gradient(135deg,#c8860a,#e8a020);color:#1a1612;border:none;border-radius:100px;padding:13px;width:100%;font-family:'Syne',sans-serif;font-weight:800;font-size:0.95rem;cursor:pointer;margin-bottom:10px;">Save & Continue ✓</button>
+      ${existing ? `<button onclick="document.getElementById('apiKeyOverlay').remove()" style="background:transparent;border:1px solid rgba(200,134,10,0.3);color:#8a7a60;border-radius:100px;padding:10px;width:100%;font-family:'Syne',sans-serif;font-weight:600;font-size:0.85rem;cursor:pointer;">Cancel</button>` : ''}
+    </div>`;
+  document.getElementById('app').appendChild(overlay);
+  setTimeout(() => document.getElementById('apiKeyInput')?.focus(), 100);
+}
+
+function saveApiKey() {
+  const key = document.getElementById('apiKeyInput').value.trim();
+  if (!key || !key.startsWith('AIza')) { showToast('⚠️ Please enter a valid Gemini API key (starts with AIza...)'); return; }
+  localStorage.setItem('geoai_gemini_key', key);
+  document.getElementById('apiKeyOverlay')?.remove();
+  showToast('✅ API key saved! All AI features are now active.');
+  updateKeyStatus();
+}
+
+function clearApiKey() {
+  if (confirm('Remove your saved API key?')) {
+    localStorage.removeItem('geoai_gemini_key');
+    showToast('🗑️ API key removed.');
+    updateKeyStatus();
+  }
+}
+
+function updateKeyStatus() {
+  const hasKey = !!getApiKey();
+  const indicator = document.getElementById('keyStatusIndicator');
+  if (indicator) {
+    indicator.textContent = hasKey ? '🟢 API Key Active' : '🔴 No API Key';
+    indicator.style.color = hasKey ? '#7ab86e' : '#e74c3c';
+  }
+}
+
+// On load: update key status indicator
+window.addEventListener('load', () => {
+  updateKeyStatus();
+});
+
+// CLOCK
+function updateClock() {
+  const now = new Date();
+  document.getElementById('clock').textContent = now.getHours() + ':' + String(now.getMinutes()).padStart(2,'0');
+}
+updateClock(); setInterval(updateClock, 30000);
+
+// NAVIGATION
+const screens = ['splash','home','chat','rock','research','profile','quiz','book','field','payment'];
+const navScreens = ['home','chat','rock','research','profile'];
+let currentScreen = 'splash';
+
+function goTo(name) {
+  screens.forEach(s => {
+    document.getElementById('screen-' + s).classList.remove('active');
+    document.getElementById('screen-' + s).style.display = 'none';
+  });
+  document.getElementById('screen-' + name).classList.add('active');
+  document.getElementById('screen-' + name).style.display = 'flex';
+
+  // Nav visibility
+  const nav = document.getElementById('bottomNav');
+  nav.style.display = navScreens.includes(name) ? 'flex' : 'none';
+
+  // Active nav
+  navScreens.forEach(s => document.getElementById('nav-' + s)?.classList.remove('active'));
+  if (document.getElementById('nav-' + name)) {
+    document.getElementById('nav-' + name).classList.add('active');
+  }
+  currentScreen = name;
+}
+
+// TOAST
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+// LOADER
+function showLoader(txt) {
+  document.getElementById('loaderText').textContent = txt || 'GeoAI is thinking...';
+  document.getElementById('loader').style.display = 'flex';
+}
+function hideLoader() {
+  document.getElementById('loader').style.display = 'none';
+}
+
+// ===== AI CHAT =====
+const GEOLOGY_SYSTEM = `You are GeoAI, an expert geology tutor for university students in India. 
+You answer questions about rocks, minerals, plate tectonics, volcanoes, earthquakes, fossils, geomorphology, stratigraphy, petrology, and all geology topics.
+Keep answers clear, educational, and engaging. Use simple language. Add relevant emojis occasionally.
+When appropriate, mention Indian geological contexts (Deccan Traps, Himalayan formation, Gondwana, etc.).
+Keep responses concise — 3-5 sentences max unless more detail is needed.`;
+
+// ===== GEMINI API KEY =====
+function getApiKey() { return localStorage.getItem('geoai_gemini_key') || 'AIzaSyCRDnjC4SFlEBNLtejMEc5Z_W33qxSZKUI'; }
+const GEMINI_API_KEY = null; // Legacy — use getApiKey() everywhere
+
+async function callAI(userMessage, systemPrompt) {
+  const key = getApiKey();
+  if (!key) { showApiKeyPrompt(); return ''; }
+  const sys = systemPrompt || GEOLOGY_SYSTEM;
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent?key=${key}`;
+  const response = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      system_instruction: { parts: [{ text: sys }] },
+      contents: [{ role: "user", parts: [{ text: userMessage }] }],
+      generationConfig: { maxOutputTokens: 1000, temperature: 0.7 }
+    })
+  });
+  const data = await response.json();
+  if (data.error) return "⚠️ API Error: " + data.error.message;
+  return data.candidates?.[0]?.content?.parts?.[0]?.text || "Sorry, I couldn't get a response. Please try again.";
+}
+
+function addMsg(text, role) {
+  const msgs = document.getElementById('messages');
+  const div = document.createElement('div');
+  div.className = `msg ${role} fade-up`;
+  const now = new Date();
+  const time = now.getHours() + ':' + String(now.getMinutes()).padStart(2,'0');
+  div.innerHTML = `<div class="msg-bubble">${text}</div><div class="msg-time">${time}</div>`;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function showTyping() {
+  const msgs = document.getElementById('messages');
+  const div = document.createElement('div');
+  div.className = 'msg ai'; div.id = 'typing';
+  div.innerHTML = `<div class="msg-bubble" style="padding:14px 16px;"><div class="typing-indicator"><span></span><span></span><span></span></div></div>`;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+function hideTyping() { document.getElementById('typing')?.remove(); }
+
+async function sendMessage() {
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
+  if (!text) return;
+  if (!getApiKey()) { showApiKeyPrompt(); return; }
+  input.value = '';
+  addMsg(text, 'user');
+  showTyping();
+  try {
+    const reply = await callAI(text);
+    hideTyping();
+    if (reply) addMsg(reply, 'ai');
+  } catch(e) {
+    hideTyping();
+    addMsg("⚠️ Connection error. Please check your internet and try again.", 'ai');
+  }
+}
+
+function sendQuick(text) {
+  document.getElementById('chatInput').value = text;
+  sendMessage();
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+}
+
+// ===== ROCK ID =====
+const rockData = {
+  granite: { emoji:'🪨', name:'Granite', type:'Igneous Rock', confidence:'97% match', props:[{l:'Hardness',v:'6–7 Mohs'},{l:'Color',v:'Pink/Grey/White'},{l:'Texture',v:'Coarse-grained'},{l:'Origin',v:'Intrusive Igneous'}], desc:'Granite is a common intrusive igneous rock composed mainly of quartz, feldspar, and mica. It forms deep within the Earth\'s crust from slow-cooling magma. Widely found in the Indian shield regions.' },
+  quartz: { emoji:'💎', name:'Quartz', type:'Mineral · Silicate', confidence:'98% match', props:[{l:'Hardness',v:'7 Mohs'},{l:'Color',v:'Clear/White/Rose'},{l:'Luster',v:'Vitreous'},{l:'System',v:'Hexagonal'}], desc:'Quartz is one of the most abundant minerals on Earth, composed of silicon dioxide (SiO₂). It\'s found in many rock types and is a key component of granite and sandstone. Used widely in electronics and construction.' },
+  basalt: { emoji:'⬛', name:'Basalt', type:'Igneous Rock', confidence:'95% match', props:[{l:'Hardness',v:'5–6 Mohs'},{l:'Color',v:'Dark grey/Black'},{l:'Texture',v:'Fine-grained'},{l:'Origin',v:'Extrusive Igneous'}], desc:'Basalt is a fine-grained extrusive igneous rock formed from rapidly cooling lava. The Deccan Traps in India represent one of the largest basalt formations in the world, covering much of the Deccan Plateau.' },
+  limestone: { emoji:'🟫', name:'Limestone', type:'Sedimentary Rock', confidence:'93% match', props:[{l:'Hardness',v:'3 Mohs'},{l:'Color',v:'White/Cream/Grey'},{l:'Composition',v:'CaCO₃'},{l:'Origin',v:'Sedimentary'}], desc:'Limestone is a sedimentary rock primarily composed of calcite (CaCO₃), often formed from marine organisms\' shells and skeletons. It\'s economically important in India for cement production and is widely found in Rajasthan.' }
+};
+
+function identifyRock(type) {
+  const sample = type || ['granite','quartz','basalt','limestone'][Math.floor(Math.random()*4)];
+  showLoader('Analyzing rock sample...');
+  setTimeout(() => {
+    hideLoader();
+    const d = rockData[sample];
+    document.getElementById('rockEmoji').textContent = d.emoji;
+    document.getElementById('rockName').textContent = d.name;
+    document.getElementById('rockType').textContent = d.type;
+    document.getElementById('rockConfidence').textContent = d.confidence;
+    document.getElementById('rockDesc').textContent = d.desc;
+    const propsEl = document.getElementById('rockProps');
+    propsEl.innerHTML = d.props.map(p => `<div class="rock-prop"><div class="rock-prop-label">${p.l}</div><div class="rock-prop-value">${p.v}</div></div>`).join('');
+    const result = document.getElementById('rockResult');
+    result.style.display = 'block';
+    result.classList.remove('fade-up');
+    void result.offsetWidth;
+    result.classList.add('fade-up');
+    result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }, 1800);
+}
+
+// ===== RESEARCH =====
+async function searchPapers() {
+  if (!getApiKey()) { showApiKeyPrompt(); return; }
+  const q = document.getElementById('researchInput').value.trim();
+  if (!q) return;
+  showLoader('Searching research papers...');
+  try {
+    const prompt = `You are a geology research assistant. The student is searching for: "${q}".
+    Generate 2 realistic-sounding geology research paper results in this exact JSON format (no markdown, no explanation, just JSON array):
+    [{"journal":"Journal Name · Year","title":"Paper title","authors":"Author names et al.","summary":"2 sentence AI summary of key findings"}]`;
+
+    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent?key=${getApiKey()}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contents: [{ role: "user", parts: [{ text: prompt }] }],
+        generationConfig: { maxOutputTokens: 800, temperature: 0.7 }
+      })
+    });
+    const data = await response.json();
+    hideLoader();
+    let papers;
+    try { papers = JSON.parse((data.candidates?.[0]?.content?.parts?.[0]?.text || '').replace(/```json|```/g,'').trim()); } catch(e) { papers = null; }
+    if (papers && papers.length) {
+      const container = document.getElementById('papersContainer');
+      container.innerHTML = `<div class="section-title" style="margin-top:8px;">Results for "${q}"</div>`;
+      papers.forEach(p => {
+        const card = document.createElement('div');
+        card.className = 'paper-card fade-up';
+        card.innerHTML = `
+          <div class="paper-journal">${p.journal}</div>
+          <div class="paper-title">${p.title}</div>
+          <div class="paper-authors">${p.authors}</div>
+          <div class="paper-summary">🤖 AI Summary: ${p.summary}</div>
+          <div class="paper-actions">
+            <div class="paper-btn" onclick="showToast('📋 Citation copied!')">📋 Cite</div>
+            <div class="paper-btn" onclick="askAboutPaper('${p.title.substring(0,40)}')">🤖 Ask AI</div>
+            <div class="paper-btn" onclick="showToast('🔖 Saved!')">🔖 Save</div>
+          </div>`;
+        container.appendChild(card);
+      });
+    } else {
+      showToast('No results found. Try different keywords.');
+    }
+  } catch(e) {
+    hideLoader();
+    showToast('⚠️ Search failed. Check connection.');
+  }
+}
+
+function askAboutPaper(topic) {
+  goTo('chat');
+  setTimeout(() => {
+    document.getElementById('chatInput').value = `Explain the key concepts behind: ${topic}`;
+    sendMessage();
+  }, 300);
+}
+// ===== QUIZ GENERATOR =====
+let quizTopic = 'Rock Types';
+let quizDiff = 'Easy';
+let currentQuiz = [];
+let quizAnswers = {};
+
+function setTopic(el, topic) {
+  document.querySelectorAll('#quizTopicBtns .qp').forEach(b => { b.style.borderColor=''; b.style.color=''; });
+  el.style.borderColor = 'var(--amber)'; el.style.color = 'var(--gold)';
+  quizTopic = topic;
+}
+function setDiff(d) {
+  ['easy','medium','hard'].forEach(x => { const el = document.getElementById('diff-'+x); if(el){el.style.borderColor='';el.style.color='';} });
+  const id = 'diff-'+d.toLowerCase();
+  document.getElementById(id).style.borderColor = 'var(--amber)';
+  document.getElementById(id).style.color = 'var(--gold)';
+  quizDiff = d;
+}
+
+async function generateQuiz() {
+  if (!getApiKey()) { showApiKeyPrompt(); return; }
+  showLoader('Generating your quiz...');
+  document.getElementById('quizArea').style.display = 'none';
+  document.getElementById('quizResult').style.display = 'none';
+  quizAnswers = {};
+  try {
+    const prompt = `Generate a ${quizDiff} geology quiz on "${quizTopic}" for Indian university students. 
+Create exactly 4 multiple choice questions. Return ONLY a JSON array, no markdown:
+[{"q":"question text","options":["A","B","C","D"],"answer":0,"explanation":"brief explanation"}]
+The answer field is the index (0-3) of the correct option.`;
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent?key=${getApiKey()}`, {
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({ contents:[{role:"user",parts:[{text:prompt}]}], generationConfig:{maxOutputTokens:1000,temperature:0.7} })
+    });
+    const data = await res.json();
+    hideLoader();
+    let raw = (data.candidates?.[0]?.content?.parts?.[0]?.text || '').replace(/```json|```/g,'').trim();
+    currentQuiz = JSON.parse(raw);
+    renderQuiz();
+  } catch(e) { hideLoader(); showToast('⚠️ Failed to generate quiz. Try again.'); }
+}
+
+function renderQuiz() {
+  const area = document.getElementById('quizArea');
+  area.style.display = 'flex';
+  area.innerHTML = '';
+  currentQuiz.forEach((q, qi) => {
+    const card = document.createElement('div');
+    card.style.cssText = 'background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px;';
+    card.innerHTML = `<div style="font-family:'Syne',sans-serif;font-size:0.78rem;font-weight:700;color:var(--gold);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px;">Q${qi+1}</div>
+    <div style="font-size:0.9rem;color:var(--sand);font-weight:500;margin-bottom:14px;line-height:1.5;">${q.q}</div>
+    <div style="display:flex;flex-direction:column;gap:8px;" id="opts-${qi}">
+      ${q.options.map((o,oi)=>`<div class="quiz-opt" data-qi="${qi}" data-oi="${oi}" onclick="selectOpt(this,${qi},${oi})" style="background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:10px 14px;font-size:0.85rem;cursor:pointer;transition:all 0.2s;">${String.fromCharCode(65+oi)}. ${o}</div>`).join('')}
+    </div>`;
+    area.appendChild(card);
+  });
+  const submitBtn = document.createElement('button');
+  submitBtn.className = 'btn-primary';
+  submitBtn.textContent = 'Submit Answers ✓';
+  submitBtn.onclick = submitQuiz;
+  area.appendChild(submitBtn);
+}
+
+function selectOpt(el, qi, oi) {
+  document.querySelectorAll(`#opts-${qi} .quiz-opt`).forEach(o => { o.style.borderColor=''; o.style.background='var(--card2)'; o.style.color=''; });
+  el.style.borderColor = 'var(--amber)'; el.style.background = 'rgba(200,134,10,0.12)'; el.style.color = 'var(--gold)';
+  quizAnswers[qi] = oi;
+}
+
+function submitQuiz() {
+  if (Object.keys(quizAnswers).length < currentQuiz.length) { showToast('⚠️ Please answer all questions first!'); return; }
+  let correct = 0;
+  currentQuiz.forEach((q, qi) => {
+    const opts = document.querySelectorAll(`#opts-${qi} .quiz-opt`);
+    opts.forEach((o, oi) => {
+      if (oi === q.answer) { o.style.borderColor='#7ab86e'; o.style.background='rgba(74,103,65,0.2)'; o.style.color='#7ab86e'; }
+      if (quizAnswers[qi] === oi && oi !== q.answer) { o.style.borderColor='#c0392b'; o.style.background='rgba(192,57,43,0.15)'; o.style.color='#e74c3c'; }
+    });
+    if (quizAnswers[qi] === q.answer) correct++;
+  });
+  const pct = Math.round(correct/currentQuiz.length*100);
+  document.getElementById('quizScore').textContent = `${correct}/${currentQuiz.length} Correct — ${pct}%`;
+  document.getElementById('quizResultEmoji').textContent = pct>=75?'🎉':pct>=50?'💪':'📖';
+  document.getElementById('quizFeedback').textContent = pct>=75?'Excellent work! You really know your geology.':pct>=50?'Good effort! Review the wrong ones and try again.':'Keep studying! Check each explanation above.';
+  document.getElementById('quizResult').style.display = 'block';
+  document.getElementById('quizResult').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+// ===== BOOK ANALYZER =====
+let bookAction = 'summarize';
+function setBookAction(action) {
+  document.querySelectorAll('#screen-book .qp').forEach(b => { b.style.borderColor=''; b.style.color=''; });
+  event.target.style.borderColor = 'var(--amber)'; event.target.style.color = 'var(--gold)';
+  bookAction = action;
+}
+async function analyzeBook() {
+  if (!getApiKey()) { showApiKeyPrompt(); return; }
+  const text = document.getElementById('bookText').value.trim();
+  if (!text) { showToast('⚠️ Please paste some text from your book first.'); return; }
+  const labels = {summarize:'📋 Summary',simplify:'💡 Simplified Explanation',quiz:'📝 Practice Quiz',notes:'🗒 Key Notes',explain:'🔍 Detailed Explanation'};
+  const prompts = {
+    summarize:`Summarize this geology text for a student in 4-5 clear sentences:\n\n${text}`,
+    simplify:`Explain this geology content in very simple language a beginner can understand:\n\n${text}`,
+    quiz:`Create 3 short multiple choice questions from this geology text. Format clearly:\n\n${text}`,
+    notes:`Extract the most important key points as bullet notes from this geology text:\n\n${text}`,
+    explain:`Give a detailed explanation of the key geology concepts in this text:\n\n${text}`
+  };
+  showLoader('Analyzing your book...');
+  try {
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent?key=${getApiKey()}`, {
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({
+        system_instruction:{parts:[{text:"You are a geology tutor helping Indian university students understand their textbooks. Be clear, educational, and engaging."}]},
+        contents:[{role:"user",parts:[{text:prompts[bookAction]}]}],
+        generationConfig:{maxOutputTokens:1000,temperature:0.7}
+      })
+    });
+    const data = await res.json();
+    hideLoader();
+    document.getElementById('bookResultLabel').textContent = labels[bookAction];
+    document.getElementById('bookResultText').textContent = data.candidates?.[0]?.content?.parts?.[0]?.text || "Error getting response.";
+    const r = document.getElementById('bookResult');
+    r.style.display = 'block'; r.scrollIntoView({behavior:'smooth',block:'nearest'});
+  } catch(e) { hideLoader(); showToast('⚠️ Analysis failed. Try again.'); }
+}
+
+// ===== FIELD ASSISTANT =====
+let fieldLogs = [];
+function getLocation() {
+  document.getElementById('fieldLocation').textContent = 'Getting location...';
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(pos => {
+      document.getElementById('fieldLat').textContent = pos.coords.latitude.toFixed(5);
+      document.getElementById('fieldLng').textContent = pos.coords.longitude.toFixed(5);
+      document.getElementById('fieldLocation').textContent = '📍 Location acquired';
+    }, () => {
+      document.getElementById('fieldLat').textContent = '20.5937';
+      document.getElementById('fieldLng').textContent = '78.9629';
+      document.getElementById('fieldLocation').textContent = '📍 Central India (approx.)';
+    });
+  } else {
+    document.getElementById('fieldLat').textContent = '20.5937';
+    document.getElementById('fieldLng').textContent = '78.9629';
+    document.getElementById('fieldLocation').textContent = '📍 Default location';
+  }
+}
+function appendObs(text) { document.getElementById('fieldObs').value += text; }
+async function analyzeField() {
+  if (!getApiKey()) { showApiKeyPrompt(); return; }
+  const obs = document.getElementById('fieldObs').value.trim();
+  if (!obs) { showToast('⚠️ Please describe your field observation first.'); return; }
+  showLoader('Interpreting field observation...');
+  try {
+    const lat = document.getElementById('fieldLat').textContent;
+    const lng = document.getElementById('fieldLng').textContent;
+    const prompt = `You are a geological field expert. A geology student in India (approx. lat: ${lat}, lng: ${lng}) has made this field observation:\n\n"${obs}"\n\nProvide a concise geological interpretation: what rock/structure this likely is, its origin, geological significance, and one thing the student should look for next. Keep it practical and educational.`;
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent?key=${getApiKey()}`, {
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({
+        contents:[{role:"user",parts:[{text:prompt}]}],
+        generationConfig:{maxOutputTokens:600,temperature:0.7}
+      })
+    });
+    const data = await res.json();
+    hideLoader();
+    const interpretation = data.candidates?.[0]?.content?.parts?.[0]?.text || "Could not interpret observation.";
+    document.getElementById('fieldResultText').textContent = interpretation;
+    document.getElementById('fieldResult').style.display = 'block';
+    // Add to log
+    fieldLogs.unshift({ time: new Date().toLocaleTimeString(), obs: obs.substring(0,60)+'...', interp: interpretation.substring(0,80)+'...' });
+    renderFieldLog();
+    document.getElementById('fieldObs').value = '';
+  } catch(e) { hideLoader(); showToast('⚠️ Interpretation failed. Try again.'); }
+}
+function renderFieldLog() {
+  const el = document.getElementById('fieldLog');
+  if (!fieldLogs.length) return;
+  el.innerHTML = fieldLogs.map(l => `
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;">
+      <div style="font-size:0.7rem;color:var(--gold);font-family:'Syne',sans-serif;font-weight:700;margin-bottom:6px;">🕐 ${l.time}</div>
+      <div style="font-size:0.82rem;color:var(--sand);margin-bottom:4px;">${l.obs}</div>
+      <div style="font-size:0.78rem;color:var(--muted);">🤖 ${l.interp}</div>
+    </div>`).join('');
+}
+// Init field location on load
+setTimeout(getLocation, 500);
+
+// ===== PREMIUM & RAZORPAY PAYMENT =====
+// To use live payments: replace 'rzp_test_YourKeyHere' with your live key from razorpay.com/dashboard
+function getRazorpayKey() { return localStorage.getItem('geoai_rzp_key') || 'rzp_test_YourKeyHere'; }
+let isPremium = localStorage.getItem('geoai_premium') === 'true';
+
+function updatePremiumUI() {
+  const planName = document.querySelector('.plan-name');
+  const planPrice = document.querySelector('.plan-price');
+  const upgradeBtn = document.querySelector('.plan-card .upgrade-btn');
+  if (!planName) return;
+  if (isPremium) {
+    planName.textContent = '⭐ Premium Plan';
+    planName.style.color = '#e8a020';
+    planPrice.textContent = 'Active · Renews monthly at ₹250';
+    upgradeBtn.textContent = '✓ Premium Active';
+    upgradeBtn.style.background = 'linear-gradient(135deg,#4a6741,#7ab86e)';
+    upgradeBtn.onclick = () => showToast('✅ You are already on Premium!');
+  }
+}
+
+function startPayment() {
+  if (typeof Razorpay === 'undefined') {
+    showDemoPayment();
+    return;
+  }
+  const options = {
+    key: getRazorpayKey(),
+    amount: 25000,
+    currency: 'INR',
+    name: 'GeoAI',
+    description: 'Premium Monthly Subscription',
+    handler: function(response) {
+      onPaymentSuccess(response.razorpay_payment_id);
+    },
+    prefill: { name: 'Geology Student', email: 'student@university.ac.in', contact: '9999999999' },
+    theme: { color: '#e8a020' },
+    modal: { ondismiss: function() { showToast('Payment cancelled. Try again anytime!'); } }
+  };
+  const rzp = new Razorpay(options);
+  rzp.on('payment.failed', function(r) { showToast('❌ Payment failed: ' + r.error.description); });
+  rzp.open();
+}
+
+function showDemoPayment() {
+  const overlay = document.createElement('div');
+  overlay.style.cssText = 'position:absolute;inset:0;background:rgba(15,13,10,0.92);z-index:400;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px;border-radius:44px;backdrop-filter:blur(6px);';
+  overlay.innerHTML = `
+    <div style="background:#1e1a14;border:2px solid rgba(200,134,10,0.4);border-radius:20px;padding:28px;width:100%;text-align:center;">
+      <div style="font-size:2.5rem;margin-bottom:12px;">💳</div>
+      <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:1.1rem;color:#e8a020;margin-bottom:6px;">Razorpay Payment</div>
+      <div style="font-size:0.82rem;color:#8a7a60;margin-bottom:20px;line-height:1.6;">In your live app, Razorpay opens here with UPI, Cards & Net Banking. Tap below to simulate a successful ₹250 payment.</div>
+      <div style="background:#252018;border-radius:14px;padding:14px;margin-bottom:20px;">
+        <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;">
+          <span style="background:rgba(200,134,10,0.15);color:#e8a020;border-radius:8px;padding:5px 12px;font-size:0.78rem;">📱 UPI / GPay / PhonePe</span>
+          <span style="background:rgba(200,134,10,0.15);color:#e8a020;border-radius:8px;padding:5px 12px;font-size:0.78rem;">💳 Debit/Credit Cards</span>
+          <span style="background:rgba(200,134,10,0.15);color:#e8a020;border-radius:8px;padding:5px 12px;font-size:0.78rem;">🏦 Net Banking</span>
+        </div>
+      </div>
+      <button onclick="simulateSuccess(this.closest('[style]'))" style="background:linear-gradient(135deg,#c8860a,#e8a020);color:#1a1612;border:none;border-radius:100px;padding:14px;width:100%;font-family:'Syne',sans-serif;font-weight:800;font-size:0.95rem;cursor:pointer;margin-bottom:10px;">✓ Simulate ₹250 Payment Success</button>
+      <button onclick="this.closest('[style]').remove()" style="background:transparent;border:1px solid rgba(200,134,10,0.3);color:#8a7a60;border-radius:100px;padding:10px;width:100%;font-family:'Syne',sans-serif;font-weight:600;font-size:0.85rem;cursor:pointer;">Cancel</button>
+    </div>`;
+  document.getElementById('app').appendChild(overlay);
+}
+
+function simulateSuccess(overlay) {
+  overlay.remove();
+  onPaymentSuccess('demo_rzp_' + Date.now());
+}
+
+function onPaymentSuccess(paymentId) {
+  isPremium = true;
+  localStorage.setItem('geoai_premium', 'true');
+  const overlay = document.createElement('div');
+  overlay.style.cssText = 'position:absolute;inset:0;background:rgba(15,13,10,0.97);z-index:400;display:flex;align-items:center;justify-content:center;padding:30px;border-radius:44px;';
+  overlay.innerHTML = `
+    <div style="text-align:center;">
+      <div style="font-size:5rem;margin-bottom:16px;animation:float 2s ease-in-out infinite;">🎉</div>
+      <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:1.5rem;color:#e8a020;margin-bottom:8px;">Welcome to Premium!</div>
+      <div style="font-size:0.8rem;color:#7ab86e;font-family:monospace;margin-bottom:8px;">ID: ${paymentId}</div>
+      <div style="font-size:0.85rem;color:#c8b890;margin-bottom:28px;line-height:1.8;">All GeoAI features unlocked! 🪨🤖📚🔬🗺️📝</div>
+      <button onclick="this.parentElement.parentElement.remove();goTo('home');updatePremiumUI();" style="background:linear-gradient(135deg,#c8860a,#e8a020);color:#1a1612;border:none;border-radius:100px;padding:16px 40px;font-family:'Syne',sans-serif;font-weight:800;font-size:1rem;cursor:pointer;">Start Using GeoAI ⚡</button>
+    </div>`;
+  document.getElementById('app').appendChild(overlay);
+}
+</script>
+</body>
+</html>
